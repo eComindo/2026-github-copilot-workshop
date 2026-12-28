@@ -1,6 +1,6 @@
 # Product Implementation Progress
 
-**Last Updated:** 2026-11-23  
+**Last Updated:** 2026-12-28
 **Overall Status:** 🟡 MVP In Progress — PR module complete, PO module complete, GR module out of scope for MVP
 
 ---
@@ -10,7 +10,7 @@
 | Module | Status | Backend | Frontend | Tests | Spec |
 |--------|--------|---------|----------|-------|------|
 | **PR** (Purchase Requisition) | ✅ Complete | ✅ | ✅ | ✅ | ✅ |
-| **PO** (Purchase Order) | ✅ Complete | ✅ | ⏳ Pending | ✅ | 📋 |
+| **PO** (Purchase Order) | 🟡 In Progress | ✅ | 🟡 Create UI only | ✅ | 📋 |
 | **GR** (Goods Receipt) | ❌ Not Started | ❌ | ❌ | ❌ | ❌ |
 | **Bookmarks** | ❌ Not Started | ❌ | ❌ | ❌ | ❌ |
 
@@ -108,7 +108,7 @@ Entry point to the procurement workflow. Enables requesters to submit items need
 
 ## Module: Purchase Order (PO)
 
-**Status:** ✅ **COMPLETE — Backend Ready, Frontend Pending**
+**Status:** 🟡 **Backend Complete, Frontend In Progress**
 
 ### Overview
 Order creation from approved PR lines. Allocates PR quantities to specific POs and tracks delivery progress. Workflow: DRAFT → SUBMITTED.
@@ -175,14 +175,11 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
 ✅ GET    /api/purchase-orders/{id}/open-lines
 ```
 
-### Frontend Status: ⏳ **PENDING**
-- Pages not yet created
-- Planned pages:
-  - `PurchaseOrderListPage.vue`
-  - `PurchaseOrderCreatePage.vue` — allocate from PR open lines
-  - `PurchaseOrderDetailPage.vue` — view + submit
-- API client bindings needed in `frontend/src/api.js`
-- Route configuration in `frontend/src/router/index.js`
+### Frontend Status: 🟡 **IN PROGRESS**
+- `PurchaseOrderCreatePage.vue` — local PO header and allocation form based on the Figma design; currently uses sample data without API calls
+- Reusable PO header form and line allocation table components
+- Route and navigation link for the PO create screen
+- PO list/detail pages and API client bindings are still pending
 
 ### Known Limitations
 - No PO amendment (by design for MVP)
@@ -191,8 +188,8 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
 - Cannot revert from SUBMITTED (future enhancement)
 
 ### Next Steps
-1. Implement PO frontend (List, Create, Detail pages)
-2. Wire PR → PO create page workflow
+1. Implement PO list and detail pages
+2. Wire approved PR lines and PO actions to the API
 3. Add E2E tests for full PR → PO flow
 4. Write complete spec document (001-module-PO.md)
 
@@ -298,7 +295,7 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 |------|-------------|--------|
 | Core schema migration + seed | Provided in repo | ✅ Complete |
 | Home/Dashboard + PR module | Prebuilt baseline | ✅ Complete |
-| PO module (participant focus) | Participants | ✅ Backend Complete, 🟡 Frontend Pending |
+| PO module (participant focus) | Participants | ✅ Backend Complete, 🟡 PO Create UI Only |
 | GR module | Further exploration | ❌ Out of scope |
 | Bookmark feature | GitHub Issue-driven | ❌ Out of scope |
 | DB bootstrap (Windows/macOS/Linux) | Prepared | ✅ Complete |
@@ -309,7 +306,7 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 
 | Issue | Severity | Status | Mitigation |
 |-------|----------|--------|-----------|
-| PO frontend not implemented | Medium | Active | Participant workshop task; design replicates PR pattern |
+| PO list/detail pages and frontend API integration not implemented | Medium | Active | PO create UI is local-only; finish remaining pages and wire the API |
 | GR module not started | Low | Planned | Deferred to Phase 2; schema is ready |
 | No Playwright E2E for PO | Low | Planned | Can add after PO frontend is complete |
 | No bookmark feature | Low | Planned | GitHub Issue-driven; non-blocking for core flow |
@@ -320,14 +317,15 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 
 - [x] Database schema bootstrapped and seeded
 - [x] PR module 100% complete (backend + frontend + tests + spec)
-- [x] PO module 100% complete (backend + tests); frontend pending
+- [x] PO backend and tests complete; PO Create UI implemented without API integration
 - [x] API contracts defined and stable
 - [x] Error handling standardized (422 for validation, 404 for not found)
 - [x] Quantity validation rules enforced
 - [x] Business logic in service layer (not routes)
 - [x] Jest tests cover critical paths
 - [x] CSS styling follows baseline conventions
-- [ ] PO frontend pages (in progress by participants)
+- [x] PO Create screen with local sample data and no API integration
+- [ ] PO list/detail pages and API integration
 - [ ] Playwright E2E tests for full flow (post-PO frontend)
 - [ ] Bookmark feature implementation (post-MVP)
 
@@ -355,7 +353,7 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 ## Recommended Next Steps
 
 1. **Immediate (This Sprint):**
-   - Implement PO frontend (List, Create, Detail pages)
+   - Finish PO list/detail pages and connect the PO frontend to the API
    - Write E2E tests for PR → PO → GR allocation flow
    - Finalize 001-module-PO.md spec
 
