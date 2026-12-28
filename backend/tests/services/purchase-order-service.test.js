@@ -439,6 +439,14 @@ describe('submitPurchaseOrder – status transition', () => {
 });
 
 describe('purchase-order-service list functions', () => {
+  test('listPurchaseOrders returns an empty list when there are no purchase orders', async () => {
+    const db = { query: jest.fn(() => ({ rows: [], rowCount: 0 })) };
+
+    const result = await listPurchaseOrders(db);
+
+    expect(result).toEqual([]);
+  });
+
   test('listPurchaseOrders returns mapped header fields', async () => {
     const db = {
       query: jest.fn(() => ({
