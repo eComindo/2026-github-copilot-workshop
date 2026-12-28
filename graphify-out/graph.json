@@ -9,7 +9,7 @@
       "source_file": "backend/jest.config.js",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 8,
+      "community": 10,
       "norm_label": "jest.config.js",
       "id": "backend_jest_config"
     },
@@ -433,7 +433,7 @@
         "kind": "file"
       },
       "_origin": "ast",
-      "community": 6,
+      "community": 8,
       "norm_label": "00-init-mvp-db.sh",
       "id": "init_00_init_mvp_db"
     },
@@ -447,7 +447,7 @@
         "kind": "bash_entrypoint"
       },
       "_origin": "ast",
-      "community": 6,
+      "community": 8,
       "norm_label": "00-init-mvp-db.sh script",
       "id": "users_arie_workspace_ecom_copilot_workshops_sample_repos_001_core_procurement_system_docker_postgres_init_00_init_mvp_db_sh__entry"
     },
@@ -457,7 +457,7 @@
       "source_file": "frontend/src/App.vue",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 5,
+      "community": 7,
       "norm_label": "app.vue",
       "id": "frontend_src_app_vue_src_app"
     },
@@ -467,7 +467,7 @@
       "source_file": "frontend/src/App.vue",
       "source_location": "L23",
       "_origin": "ast",
-      "community": 5,
+      "community": 7,
       "norm_label": "isrequisitions",
       "id": "src_app_isrequisitions"
     },
@@ -507,7 +507,7 @@
       "source_file": "frontend/src/main.js",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 4,
+      "community": 5,
       "norm_label": "main.js",
       "id": "src_main"
     },
@@ -517,7 +517,7 @@
       "source_file": "frontend/src/pages/DashboardPage.vue",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 4,
+      "community": 5,
       "norm_label": "dashboardpage.vue",
       "id": "pages_dashboardpage"
     },
@@ -607,7 +607,7 @@
       "source_file": "frontend/src/pages/RequisitionDetailPage.vue",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 4,
+      "community": 5,
       "norm_label": "requisitiondetailpage.vue",
       "id": "pages_requisitiondetailpage"
     },
@@ -647,7 +647,7 @@
       "source_file": "frontend/src/router/index.js",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 4,
+      "community": 5,
       "norm_label": "index.js",
       "id": "router_index"
     },
@@ -657,7 +657,7 @@
       "source_file": "frontend/src/router/index.js",
       "source_location": "L7",
       "_origin": "ast",
-      "community": 4,
+      "community": 5,
       "norm_label": "routes",
       "id": "router_index_routes"
     },
@@ -667,7 +667,7 @@
       "source_file": "frontend/src/router/index.js",
       "source_location": "L14",
       "_origin": "ast",
-      "community": 4,
+      "community": 5,
       "norm_label": "router",
       "id": "router_index_router"
     },
@@ -677,7 +677,7 @@
       "source_file": "frontend/vite.config.js",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 9,
+      "community": 13,
       "norm_label": "vite.config.js",
       "id": "frontend_vite_config"
     },
@@ -687,7 +687,7 @@
       "source_file": "playwright.config.js",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 7,
+      "community": 9,
       "norm_label": "playwright.config.js",
       "id": "playwright_config"
     },
@@ -697,9 +697,199 @@
       "source_file": "playwright.config.js",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 7,
+      "community": 9,
       "norm_label": "{ defineconfig }",
       "id": "playwright_config_defineconfig"
+    },
+    {
+      "label": "openapi.js",
+      "file_type": "code",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 6,
+      "norm_label": "openapi.js",
+      "id": "plugins_openapi"
+    },
+    {
+      "label": "text",
+      "file_type": "code",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 6,
+      "norm_label": "text",
+      "id": "plugins_openapi_text"
+    },
+    {
+      "label": "quantity",
+      "file_type": "code",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L2",
+      "_origin": "ast",
+      "community": 6,
+      "norm_label": "quantity",
+      "id": "plugins_openapi_quantity"
+    },
+    {
+      "label": "requisitionBody",
+      "file_type": "code",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L7",
+      "_origin": "ast",
+      "community": 6,
+      "norm_label": "requisitionbody",
+      "id": "plugins_openapi_requisitionbody"
+    },
+    {
+      "label": "purchaseOrderBody",
+      "file_type": "code",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L37",
+      "_origin": "ast",
+      "community": 6,
+      "norm_label": "purchaseorderbody",
+      "id": "plugins_openapi_purchaseorderbody"
+    },
+    {
+      "label": "createBodies",
+      "file_type": "code",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L63",
+      "_origin": "ast",
+      "community": 6,
+      "norm_label": "createbodies",
+      "id": "plugins_openapi_createbodies"
+    },
+    {
+      "label": "openapi.test.js",
+      "file_type": "code",
+      "source_file": "backend/tests/openapi.test.js",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 3,
+      "norm_label": "openapi.test.js",
+      "id": "tests_openapi_test"
+    },
+    {
+      "label": "isPurchaseOrders",
+      "file_type": "code",
+      "source_file": "frontend/src/App.vue",
+      "source_location": "L25",
+      "_origin": "ast",
+      "community": 7,
+      "norm_label": "ispurchaseorders",
+      "id": "src_app_ispurchaseorders"
+    },
+    {
+      "label": "PurchaseOrderHeaderForm.vue",
+      "file_type": "code",
+      "source_file": "frontend/src/components/PurchaseOrderHeaderForm.vue",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 11,
+      "norm_label": "purchaseorderheaderform.vue",
+      "id": "components_purchaseorderheaderform"
+    },
+    {
+      "label": "PurchaseOrderLineAllocationTable.vue",
+      "file_type": "code",
+      "source_file": "frontend/src/components/PurchaseOrderLineAllocationTable.vue",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 12,
+      "norm_label": "purchaseorderlineallocationtable.vue",
+      "id": "components_purchaseorderlineallocationtable"
+    },
+    {
+      "label": "PurchaseOrderCreatePage.vue",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "purchaseordercreatepage.vue",
+      "id": "pages_purchaseordercreatepage"
+    },
+    {
+      "label": "errorMessage",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L67",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "errormessage",
+      "id": "pages_purchaseordercreatepage_errormessage"
+    },
+    {
+      "label": "statusMessage",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L68",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "statusmessage",
+      "id": "pages_purchaseordercreatepage_statusmessage"
+    },
+    {
+      "label": "selectedLines",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L70",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "selectedlines",
+      "id": "pages_purchaseordercreatepage_selectedlines"
+    },
+    {
+      "label": "estimatedTotal",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L73",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "estimatedtotal",
+      "id": "pages_purchaseordercreatepage_estimatedtotal"
+    },
+    {
+      "label": "formattedTotal",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L76",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "formattedtotal",
+      "id": "pages_purchaseordercreatepage_formattedtotal"
+    },
+    {
+      "label": "refreshSampleLines()",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L80",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "refreshsamplelines()",
+      "id": "pages_purchaseordercreatepage_refreshsamplelines"
+    },
+    {
+      "label": "validateForm()",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L87",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "validateform()",
+      "id": "pages_purchaseordercreatepage_validateform"
+    },
+    {
+      "label": "handleAction()",
+      "file_type": "code",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L112",
+      "_origin": "ast",
+      "community": 4,
+      "norm_label": "handleaction()",
+      "id": "pages_purchaseordercreatepage_handleaction"
     }
   ],
   "links": [
@@ -713,6 +903,17 @@
       "confidence_score": 1.0,
       "source": "backend_src_app_js_src_app",
       "target": "plugins_db"
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/app.js",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "backend_src_app_js_src_app",
+      "target": "plugins_openapi"
     },
     {
       "relation": "imports_from",
@@ -762,7 +963,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "backend/src/app.js",
-      "source_location": "L7",
+      "source_location": "L10",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "backend_src_app_js_src_app",
@@ -788,6 +989,17 @@
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "src_server_start",
+      "target": "src_app_buildapp"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/tests/openapi.test.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "tests_openapi_test",
       "target": "src_app_buildapp"
     },
     {
@@ -1511,7 +1723,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/App.vue",
-      "source_location": "L23",
+      "source_location": "L25",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "frontend_src_app_vue_src_app",
+      "target": "src_app_ispurchaseorders"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/App.vue",
+      "source_location": "L24",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "frontend_src_app_vue_src_app",
@@ -1749,10 +1971,21 @@
       "target": "pages_requisitionlistpage"
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/router/index.js",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "router_index",
+      "target": "pages_purchaseordercreatepage"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/router/index.js",
-      "source_location": "L14",
+      "source_location": "L16",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "router_index",
@@ -1762,7 +1995,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/router/index.js",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "router_index",
@@ -1777,8 +2010,149 @@
       "confidence_score": 1.0,
       "source": "playwright_config",
       "target": "playwright_config_defineconfig"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L63",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plugins_openapi",
+      "target": "plugins_openapi_createbodies"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L37",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plugins_openapi",
+      "target": "plugins_openapi_purchaseorderbody"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L2",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plugins_openapi",
+      "target": "plugins_openapi_quantity"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L7",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plugins_openapi",
+      "target": "plugins_openapi_requisitionbody"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "backend/src/plugins/openapi.js",
+      "source_location": "L1",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "plugins_openapi",
+      "target": "plugins_openapi_text"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L67",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage",
+      "target": "pages_purchaseordercreatepage_errormessage"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L73",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage",
+      "target": "pages_purchaseordercreatepage_estimatedtotal"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L76",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage",
+      "target": "pages_purchaseordercreatepage_formattedtotal"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L112",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage",
+      "target": "pages_purchaseordercreatepage_handleaction"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L80",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage",
+      "target": "pages_purchaseordercreatepage_refreshsamplelines"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L70",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage",
+      "target": "pages_purchaseordercreatepage_selectedlines"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L68",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage",
+      "target": "pages_purchaseordercreatepage_statusmessage"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L87",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage",
+      "target": "pages_purchaseordercreatepage_validateform"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/pages/PurchaseOrderCreatePage.vue",
+      "source_location": "L113",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "pages_purchaseordercreatepage_handleaction",
+      "target": "pages_purchaseordercreatepage_validateform"
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "0e48801bad8adee562ba57bb59cf86268575b8c8"
+  "built_at_commit": "e527196bfb1f4d52be87946afb8f27f58f0dfb78"
 }

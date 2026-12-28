@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 69 nodes · 102 edges · 10 communities (6 shown, 4 thin omitted)
+- 88 nodes · 120 edges · 14 communities (10 shown, 4 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0e48801b`
+- Built from commit: `e527196b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,14 +22,16 @@
 - [[_COMMUNITY_Community 5|Community 5]]
 - [[_COMMUNITY_Community 6|Community 6]]
 - [[_COMMUNITY_Community 7|Community 7]]
+- [[_COMMUNITY_Community 8|Community 8]]
+- [[_COMMUNITY_Community 9|Community 9]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `getPurchaseOrderById()` - 6 edges
 2. `createPurchaseOrder()` - 6 edges
 3. `getRequisitionById()` - 6 edges
 4. `createRequisition()` - 5 edges
-5. `submitPurchaseOrder()` - 4 edges
-6. `buildApp()` - 3 edges
+5. `buildApp()` - 4 edges
+6. `submitPurchaseOrder()` - 4 edges
 7. `config` - 3 edges
 8. `listPurchaseOrders()` - 3 edges
 9. `getOpenPoLines()` - 3 edges
@@ -42,7 +44,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (10 total, 4 thin omitted)
+## Communities (14 total, 4 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.23
@@ -57,11 +59,19 @@ Cohesion: 0.30
 Nodes (9): approveRequisition(), createPrNumber(), createRequisition(), getRequisitionById(), getRequisitionOpenLines(), listRequisitions(), mapHeader(), submitRequisition() (+1 more)
 
 ### Community 3 - "Community 3"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (5): purchaseOrderRoutes(), requisitionRoutes(), buildApp(), config, start()
 
+### Community 4 - "Community 4"
+Cohesion: 0.25
+Nodes (7): errorMessage, estimatedTotal, formattedTotal, handleAction(), selectedLines, statusMessage, validateForm()
+
+### Community 6 - "Community 6"
+Cohesion: 0.33
+Nodes (5): createBodies, purchaseOrderBody, quantity, requisitionBody, text
+
 ## Knowledge Gaps
-- **9 isolated node(s):** `00-init-mvp-db.sh script`, `isRequisitions`, `router`, `errorMessage`, `form` (+4 more)
+- **20 isolated node(s):** `00-init-mvp-db.sh script`, `isRequisitions`, `router`, `errorMessage`, `form` (+15 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -69,4 +79,4 @@ Nodes (5): purchaseOrderRoutes(), requisitionRoutes(), buildApp(), config, start
 _Questions this graph is uniquely positioned to answer:_
 
 - **What connects `00-init-mvp-db.sh script`, `isRequisitions`, `router` to the rest of the system?**
-  _9 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _20 weakly-connected nodes found - possible documentation gaps or missing edges._
