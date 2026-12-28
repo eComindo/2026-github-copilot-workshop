@@ -86,6 +86,8 @@ npm install
 npm run dev
 ```
 
+API documentation is available at [http://localhost:3000/api-docs](http://localhost:3000/api-docs).
+
 ### 3) Frontend (to be scaffolded in workshop)
 ```bash
 cd frontend
