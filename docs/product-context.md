@@ -9,17 +9,19 @@ MVP flow:
 3. Goods Receipt (GR) create from PO lines + post
 4. PR detail shows linked PO/GR and quantities
 
+**Current implementation (2026-12-29):** PR and PO list/create/detail workflows and APIs are implemented. The PO create page loads approved PR open lines, creates drafts, and can submit them; the detail page also submits drafts. GR APIs/pages and PR detail fulfillment tracking are not implemented. See [product-progress.md](./product-progress.md) for status and limitations.
+
 Out of scope: production hardening, SSO, advanced approval matrix, reporting, notifications, and full enterprise compliance controls.
 
 Workshop implementation strategy:
 1. Core schema migration + sample seed are pre-provided in repository and bootstrapped via Docker init for participants.
 2. Home/Dashboard + PR module (list/create/detail + PR APIs) are prebuilt and working.
-3. Participant backlog focus is PO module only (PO list/create/detail + PO APIs + PO validations).
+3. Participant backlog focus is PO module only (PO list/create/detail + PO APIs + PO validations); those features are now implemented in this codebase.
 4. GR module is not implemented during workshop and is left for further exploration.
 5. Bookmark feature is post-backlog and practiced via GitHub Issue-driven development.
 6. DB bootstrap is prepared for Windows/macOS/Linux hosts by using POSIX `sh` init script + LF normalization for `.sh` and `.sql` files.
 
-DB bootstrap command (participant-ready):
+DB bootstrap commands (the first command deletes the existing database volume and its data):
 
 ```bash
 docker compose down -v
@@ -40,16 +42,17 @@ Bootstrap entrypoint script:
 - API style: REST JSON
 - Database: PostgreSQL (Docker local, image: `postgres:16-alpine`)
 - Frontend: Vue 3 + Vite + JavaScript
-- Unit test: Jest
-- E2E test: Playwright
-- Do not use Prisma for database. Always use model classes.
+- Backend tests: Jest
+- Frontend tests: Vitest + Vue Test Utils
+- E2E test: Playwright (configured; no tests currently present)
+- Do not use Prisma for database. The current backend uses `pg` queries in service functions rather than model classes.
 
 Why that selection:
 - Fastify is lightweight and easy to scaffold with Copilot
 - REST keeps backend/frontend contract simple
 - PostgreSQL in Docker is stable and realistic for local teams
 - Vue + Vite has very fast startup for participants
-- Jest + Playwright demonstrates both API/unit and end-to-end testing
+- Jest and Vitest cover backend and frontend behavior; Playwright is intended for end-to-end testing.
 
 ---
 
@@ -62,6 +65,8 @@ Why that selection:
 - Keep business scope minimal and teachable.
 - Avoid enterprise-only features (SSO, workflow engine, reporting, notifications, advanced compliance).
 - Prefer clarity and small modules over abstraction-heavy architecture.
+
+The scope above describes the workshop exercise; the current repository already contains the PO implementation.
 
 ```mermaid
 flowchart LR
@@ -79,7 +84,7 @@ flowchart LR
 
 ## 3.1) Web App Pages and Navigation
 
-Use this as the mental model of what we are building in the frontend.
+The following diagrams describe the target full procurement flow, including deferred GR functionality. The current UI has PR and PO pages; it has no GR pages or PR fulfillment summary.
 
 ```mermaid
 flowchart TD
@@ -125,19 +130,20 @@ flowchart LR
 
 Page purpose summary:
 - `PR Create`: enter requisition header + line items
-- `PR Detail`: show PR status, lines, and fulfillment summary
+- `PR Detail`: show PR status and lines; a linked PO/GR fulfillment summary is planned
 - `PO Create`: pick approved PR lines and allocate order quantities
 - `PO Detail`: review PO status and open quantities
-- `GR Create`: receive items against PO lines
-- `GR Detail`: confirm posted receipt details
+- `GR Create` (planned): receive items against PO lines
+- `GR Detail` (planned): confirm posted receipt details
 
 ---
 
 ## 4) API Scope (REST)
 
-Target system APIs (full procurement flow):
+Implemented PR and PO APIs and planned GR APIs:
 
 ### Requisition
+- `GET /api/requisitions`
 - `POST /api/requisitions`
 - `POST /api/requisitions/:id/submit`
 - `POST /api/requisitions/:id/approve`
@@ -147,12 +153,13 @@ Target system APIs (full procurement flow):
 Workshop status: prebuilt in baseline.
 
 ### Purchase Order
+- `GET /api/purchase-orders`
 - `POST /api/purchase-orders`
 - `POST /api/purchase-orders/:id/submit`
 - `GET /api/purchase-orders/:id`
 - `GET /api/purchase-orders/:id/open-lines`
 
-Workshop status: participant implementation backlog (primary focus).
+Workshop status: implemented, including list/create/detail UI and draft submission.
 
 ### Goods Receipt
 - `POST /api/goods-receipts`
@@ -345,12 +352,12 @@ erDiagram
 
 ### 5.3) Rule Mapping to Data Model
 
-1. PO allocated qty <= PR line remaining qty  
+1. PO allocated qty <= PR line remaining qty (implemented)
   - Check: `pr_lines.qty_allocated` + new allocation <= `pr_lines.qty_requested`
   - On PO creation, atomically UPDATE `pr_lines SET qty_allocated = qty_allocated + allocated_qty`
   - Bridge record: `pr_line_allocations.allocated_qty`
 
-2. GR received qty <= PO line open qty  
+2. GR received qty <= PO line open qty (planned; GR posting is not implemented)
   - Check: `po_lines.qty_received` + new receipt <= `po_lines.qty_ordered`
   - On GR posting, atomically UPDATE `po_lines SET qty_received = qty_received + qty_received`
   - Also UPDATE `pr_lines.qty_received` via allocation chain
@@ -358,18 +365,19 @@ erDiagram
 3. Status transitions follow workshop flow only  
   - PR: `DRAFT -> SUBMITTED -> APPROVED`  
   - PO: `DRAFT -> SUBMITTED`  
-  - GR: `DRAFT -> POSTED`
+  - GR: `DRAFT -> POSTED` (planned)
 
 ---
 
-## 6) Testing Strategy
-- Jest for service-level and route validation tests
-- Playwright for PO-focused end-to-end journey on top of baseline PR
+## 6) Testing Strategy and Status
+- Jest covers backend services and OpenAPI behavior, including PO over-allocation and status transitions.
+- Vitest covers the PR list and PO list, create, detail, and allocation components.
+- Playwright is configured for a PO-focused end-to-end journey, but no E2E test files are currently present.
 
 Suggested minimum:
 1. Jest: reject over-allocation
 2. Jest: reject invalid PO status transition
-3. Playwright: PR baseline data -> PO create -> PO submit -> PO detail assertions
+3. Playwright (pending): PR baseline data -> PO create -> PO submit -> PO detail assertions
 
 ---
 
@@ -413,7 +421,7 @@ VITE_API_BASE_URL=http://localhost:3000
 ## 9) Done Criteria
 - App runs locally with Docker PostgreSQL + Fastify + Vue
 - Baseline Home/Dashboard + PR pages/APIs run without modification
-- PO backlog is implemented (PO list/create/detail + required PO endpoints)
-- PO quantity validations are enforced
-- Jest and Playwright each run at least one PO-focused meaningful test
+- PO backlog is implemented (PO list/create/detail + required PO endpoints).
+- PO quantity validations are enforced.
+- Jest has PO-focused tests; a PO-focused Playwright test remains pending.
 - Bookmark feature is captured as a GitHub Issue (or implemented if time allows)

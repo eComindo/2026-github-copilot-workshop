@@ -1,7 +1,7 @@
 # Product Implementation Progress
 
-**Last Updated:** 2026-12-28
-**Overall Status:** 🟡 MVP In Progress — PR module complete, PO module complete, GR module out of scope for MVP
+**Last Updated:** 2026-12-29
+**Overall Status:** PR and PO workshop flows implemented; GR and bookmarks deferred. PO end-to-end coverage remains outstanding.
 
 ---
 
@@ -10,15 +10,15 @@
 | Module | Status | Backend | Frontend | Tests | Spec |
 |--------|--------|---------|----------|-------|------|
 | **PR** (Purchase Requisition) | ✅ Complete | ✅ | ✅ | ✅ | ✅ |
-| **PO** (Purchase Order) | 🟡 In Progress | ✅ | 🟡 Create UI only | ✅ | 📋 |
-| **GR** (Goods Receipt) | ❌ Not Started | ❌ | ❌ | ❌ | ❌ |
+| **PO** (Purchase Order) | ✅ Implemented | ✅ | ✅ List, create, detail | ✅ Unit/component; E2E pending | ✅ |
+| **GR** (Goods Receipt) | ❌ Deferred | ❌ | ❌ | ❌ | Schema only |
 | **Bookmarks** | ❌ Not Started | ❌ | ❌ | ❌ | ❌ |
 
 ---
 
 ## Module: Purchase Requisition (PR)
 
-**Status:** ✅ **COMPLETE & PRODUCTION-READY**
+**Status:** ✅ **WORKSHOP BASELINE IMPLEMENTED**
 
 ### Overview
 Entry point to the procurement workflow. Enables requesters to submit items needed for purchase with quantities, dates, and budget information. Supports a 3-stage approval workflow: DRAFT → SUBMITTED → APPROVED.
@@ -43,7 +43,7 @@ Entry point to the procurement workflow. Enables requesters to submit items need
   - `GET /api/requisitions/{id}/open-lines` — get open lines for PO creation
 
 - **Business Logic**
-  - Auto-generated PR numbers (PR-YYYY-NNNN format)
+  - Auto-generated PR numbers (currently hardcoded to `PR-2026-NNNN`)
   - Atomic transaction handling for multi-line creates
   - Status transition validation (DRAFT-only → SUBMITTED-only → APPROVED)
   - Denormalized quantity tracking (qtyAllocated, qtyReceived)
@@ -53,7 +53,7 @@ Entry point to the procurement workflow. Enables requesters to submit items need
 - **Pages**
   - `RequisitionListPage.vue` — table view of all PRs with status badges, navigation to detail
   - `RequisitionCreatePage.vue` — dynamic form with header fields + line items table, add/remove rows
-  - `RequisitionDetailPage.vue` — read-only display with status badge, conditional action buttons (Submit/Approve)
+  - `RequisitionDetailPage.vue` — read-only display with status badge, conditional Submit/Approve actions and a Create PO link for approved PRs
 
 - **Features**
   - Form validation with inline error display
@@ -69,12 +69,12 @@ Entry point to the procurement workflow. Enables requesters to submit items need
   - Unique constraint on (pr_id, line_no) for sequential line numbering
   - Denormalized qty_allocated and qty_received for performance
 
-#### Testing (100%)
+#### Testing
 - **Jest Tests** (`backend/tests/services/requisition-service.test.js`)
-  - Validation of create payload (required fields, quantity > 0)
-  - Status transition validation (only valid transitions allowed)
-  - Error handling for missing requisitions
-  - Atomic transaction behavior
+  - List mapping and empty-list behavior
+  - Missing requisitions and open-line filtering
+- **Vitest Tests** (`frontend/tests/RequisitionListPage.test.js`)
+  - PR list rendering and API error handling
 
 #### Documentation (100%)
 - **Spec Document** (`docs/specs/000-module-PR.md`)
@@ -99,16 +99,17 @@ Entry point to the procurement workflow. Enables requesters to submit items need
 - No amendment workflow (future enhancement)
 - No multi-level approval (simple 2-stage: submit + approve)
 - No bulk import/export
+- PR detail does not yet show linked POs/GRs or fulfillment quantities.
+- PR creation and status transitions do not currently have dedicated service tests.
 
 ### Next Steps
-- PO module can now safely depend on approved PR lines via `/open-lines` endpoint
-- Database bootstrap includes seed data with 3 sample PRs in various statuses
+- Add PR fulfillment tracking if the full PR → PO → GR flow is implemented.
 
 ---
 
 ## Module: Purchase Order (PO)
 
-**Status:** 🟡 **Backend Complete, Frontend In Progress**
+**Status:** ✅ **BACKEND AND FRONTEND IMPLEMENTED**
 
 ### Overview
 Order creation from approved PR lines. Allocates PR quantities to specific POs and tracks delivery progress. Workflow: DRAFT → SUBMITTED.
@@ -131,7 +132,7 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
   - `GET /api/purchase-orders/{id}/open-lines` — get open lines for GR receipt
 
 - **Business Logic**
-  - Auto-generated PO numbers (PO-YYYY-NNNN format)
+  - Auto-generated PO numbers (currently hardcoded to `PO-2026-NNNN`)
   - Atomic transaction handling with PR allocation updates
   - Over-allocation validation: allocated qty ≤ PR line remaining qty
   - Denormalized quantity tracking (qtyReceived)
@@ -154,17 +155,20 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
   - Unique constraint on (po_id, line_no) for sequential numbering
   - Denormalized qty_received for GR integration
 
-#### Testing (100%)
+#### Testing
 - **Jest Tests** (`backend/tests/services/purchase-order-service.test.js`)
   - Over-allocation prevention (reject if qty > available)
   - Status transition validation (DRAFT → SUBMITTED only)
   - Vendor name validation
   - Error handling for missing POs
   - Atomic transaction behavior
+- **Vitest Tests** (`frontend/tests/PurchaseOrder*.test.js`)
+  - List and detail rendering, API errors, routing, and draft submission
+  - Create form validation, PR allocation mapping, draft saving, submission, and retry
+  - Allocation table interactions and PO API request paths
 
-#### Documentation (Partial)
-- **Planned Spec:** `docs/specs/001-module-PO.md` (outline only, needs full detail)
-- API endpoints defined in product-context.md
+#### Documentation
+- `docs/specs/001-module-PO.md` documents the PO workflows, endpoints, and data model.
 
 ### API Endpoints (All Implemented)
 ```
@@ -175,23 +179,24 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
 ✅ GET    /api/purchase-orders/{id}/open-lines
 ```
 
-### Frontend Status: 🟡 **IN PROGRESS**
-- `PurchaseOrderCreatePage.vue` — local PO header and allocation form based on the Figma design; currently uses sample data without API calls
-- Reusable PO header form and line allocation table components
-- Route and navigation link for the PO create screen
-- PO list/detail pages and API client bindings are still pending
+### Frontend Status: ✅ **IMPLEMENTED**
+- `PurchaseOrderListPage.vue` lists POs and links to create and detail pages.
+- `PurchaseOrderCreatePage.vue` loads approved PR open lines, validates allocations, and creates a draft or creates and submits a PO.
+- Figma-generated header and line allocation components are retained. The API does not store currency, payment terms, notes, or delivery address, so those fields are disabled.
+- `PurchaseOrderDetailPage.vue` displays header, lines, PR allocations, and open quantities; draft POs can be submitted.
+- If submission fails after creation, the create page retains the draft and allows retry without creating another PO.
 
 ### Known Limitations
 - No PO amendment (by design for MVP)
 - No receiving against unscheduled quantities
 - No multi-vendor orders (single vendor per PO)
 - Cannot revert from SUBMITTED (future enhancement)
+- PO currency, payment terms, notes, and delivery address are not supported by the API or stored in the PO schema.
+- PO detail shows open-for-GR quantities, but receiving is not implemented.
 
 ### Next Steps
-1. Implement PO list and detail pages
-2. Wire approved PR lines and PO actions to the API
-3. Add E2E tests for full PR → PO flow
-4. Write complete spec document (001-module-PO.md)
+1. Add Playwright E2E coverage for the PR → PO flow.
+2. Explore GR implementation separately from the workshop scope.
 
 ---
 
@@ -208,7 +213,6 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
   - `POST /api/goods-receipts` — create GR from open PO lines
   - `POST /api/goods-receipts/{id}/post` — post receipt
   - `GET /api/goods-receipts/{id}` — get GR details
-  - `GET /api/goods-receipts/{id}/open-lines` — lines available for receipt
 
 - Tables:
   - `goods_receipts` (header)
@@ -247,7 +251,7 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
 
 ### Schema
 - `db/migrations/001_init_procurement_mvp.sql` — all tables for PR, PO, GR
-- `db/seeds/002_seed_procurement_mvp.sql` — sample data: 3 PRs (various statuses), 2 POs, 1 GR
+- `db/seeds/002_seed_procurement_mvp.sql` — sample data: 3 PRs (various statuses), 1 PO, 1 draft GR
 
 ### Docker & Postgres
 - ✅ `docker-compose.yml` — PostgreSQL 16-alpine service
@@ -256,10 +260,11 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
 
 ### Local Run
 ```bash
-docker compose down -v
 docker compose up -d db
 # Then: Backend (PORT 3000) + Frontend (Vite dev server)
 ```
+
+`docker compose down -v` removes the database volume and should only be used when a fresh bootstrap is intended.
 
 ---
 
@@ -267,10 +272,11 @@ docker compose up -d db
 
 | Category | PR | PO | GR |
 |----------|----|----|-----|
-| Jest (Unit/Integration) | ✅ 10+ tests | ✅ 8+ tests | ❌ |
-| Playwright (E2E) | 🟡 Partial* | ⏳ Pending | ❌ |
+| Jest (backend services and OpenAPI) | ✅ | ✅ | ❌ |
+| Vitest (frontend components) | ✅ List | ✅ List, create, detail, allocation table | ❌ |
+| Playwright (E2E) | ⏳ No tests present | ⏳ No tests present | ❌ |
 
-*Playwright baseline tests not yet included; can be added for PR → PO flow once PO frontend is complete.
+Playwright is configured for `tests/e2e`, but no E2E test files are currently present.
 
 ---
 
@@ -278,10 +284,10 @@ docker compose up -d db
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Linting | ✅ | ESLint configured, no errors |
+| Linting | ⏳ | No lint script or ESLint dependency configured in the project manifests |
 | Backend Code Style | ✅ | Clear naming, explicit validation, service layer pattern |
 | Frontend Code Style | ✅ | Vue 3 composition API, reactive forms |
-| API Documentation | ✅ PR, 🟡 PO | Spec docs: 000-module-PR.md complete, 001-module-PO.md outline only |
+| API Documentation | ✅ PR, ✅ PO | Module specs and Fastify OpenAPI documentation at `/api-docs` |
 | Database Docs | ✅ | Schema + ER diagram in product-context.md |
 | Readme | ✅ | Setup instructions for contributors |
 
@@ -295,7 +301,7 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 |------|-------------|--------|
 | Core schema migration + seed | Provided in repo | ✅ Complete |
 | Home/Dashboard + PR module | Prebuilt baseline | ✅ Complete |
-| PO module (participant focus) | Participants | ✅ Backend Complete, 🟡 PO Create UI Only |
+| PO module (participant focus) | Participants | ✅ Backend and list/create/detail UI implemented; E2E pending |
 | GR module | Further exploration | ❌ Out of scope |
 | Bookmark feature | GitHub Issue-driven | ❌ Out of scope |
 | DB bootstrap (Windows/macOS/Linux) | Prepared | ✅ Complete |
@@ -306,27 +312,26 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 
 | Issue | Severity | Status | Mitigation |
 |-------|----------|--------|-----------|
-| PO list/detail pages and frontend API integration not implemented | Medium | Active | PO create UI is local-only; finish remaining pages and wire the API |
 | GR module not started | Low | Planned | Deferred to Phase 2; schema is ready |
-| No Playwright E2E for PO | Low | Planned | Can add after PO frontend is complete |
+| No Playwright E2E for PO | Low | Planned | Add an end-to-end PR → PO test |
 | No bookmark feature | Low | Planned | GitHub Issue-driven; non-blocking for core flow |
 
 ---
 
 ## Handoff Checklist
 
-- [x] Database schema bootstrapped and seeded
-- [x] PR module 100% complete (backend + frontend + tests + spec)
-- [x] PO backend and tests complete; PO Create UI implemented without API integration
-- [x] API contracts defined and stable
-- [x] Error handling standardized (422 for validation, 404 for not found)
-- [x] Quantity validation rules enforced
+- [x] Database schema and seed scripts provided
+- [x] PR workshop baseline implemented (backend, frontend, focused tests, and spec)
+- [x] PO backend, list/create/detail UI, and focused unit/component tests implemented
+- [x] API contracts documented
+- [x] Validation and not-found responses implemented for PR and PO routes
+- [x] PO allocation quantity validation implemented
 - [x] Business logic in service layer (not routes)
-- [x] Jest tests cover critical paths
+- [x] Jest tests cover PO allocation and status transition cases
 - [x] CSS styling follows baseline conventions
-- [x] PO Create screen with local sample data and no API integration
-- [ ] PO list/detail pages and API integration
-- [ ] Playwright E2E tests for full flow (post-PO frontend)
+- [x] PO Create screen uses approved PR open lines and PO APIs
+- [x] PO list/detail pages and API integration
+- [ ] Playwright E2E tests for PR → PO flow
 - [ ] Bookmark feature implementation (post-MVP)
 
 ---
@@ -334,32 +339,28 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 ## Performance Notes
 
 - Denormalized quantity fields (qty_allocated, qty_received) on PR/PO lines for query efficiency
-- No N+1 queries; service layer fetches related data in single round-trip
+- PO detail currently fetches allocations per PO line; PO creation loads open lines per approved requisition.
 - Atomic transactions prevent data inconsistency on multi-row inserts/updates
-- Database indexes on FK relationships and unique columns (auto-created by PostgreSQL)
+- The migration defines selected foreign-key indexes; primary and unique constraints also have indexes.
 
 ---
 
 ## Security Considerations
 
-- Input validation on all endpoints (schema + content checks)
+- Create and transition operations include basic validation; validation is not a comprehensive security review.
 - SQL parameter binding (node-postgres library) prevents injection
-- No authentication/authorization in MVP (future addition)
-- Timestamps immutable after record creation
-- No soft deletes; hard deletes preserve data integrity
+- No authentication or authorization is implemented; the system is intended for workshops, not production.
 
 ---
 
 ## Recommended Next Steps
 
 1. **Immediate (This Sprint):**
-   - Finish PO list/detail pages and connect the PO frontend to the API
-   - Write E2E tests for PR → PO → GR allocation flow
-   - Finalize 001-module-PO.md spec
+   - Add Playwright E2E tests for the implemented PR → PO flow.
+   - Review validation and numbering behavior before any production use.
 
 2. **Short-term (Next Sprint):**
    - Implement GR module (backend + frontend)
-   - Add Playwright E2E test suite
    - Implement bookmark feature via GitHub Issues
 
 3. **Long-term (Post-MVP):**
