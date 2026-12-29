@@ -10,6 +10,7 @@
         </div>
       </div>
       <div class="btn-group" v-if="requisition">
+        <BookmarkButton :active="isBookmarked" @toggle="toggleBookmark" />
         <button v-if="requisition.status === 'DRAFT'" class="btn btn-primary" @click="submitRequisition">Submit PR</button>
         <button v-if="requisition.status === 'SUBMITTED'" class="btn btn-primary" @click="approveRequisition">Approve PR</button>
       </div>
@@ -89,15 +90,37 @@
 import { onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { api } from '../api';
+import BookmarkButton from '../components/BookmarkButton.vue';
 
 const route = useRoute();
 const requisition = ref(null);
 const errorMessage = ref('');
+const isBookmarked = ref(false);
+
+async function loadBookmark() {
+  const payload = await api.listBookmarks({ type: 'PR' });
+  isBookmarked.value = payload.items.some((item) => item.docId === route.params.id);
+}
+
+async function toggleBookmark() {
+  errorMessage.value = '';
+  try {
+    if (isBookmarked.value) {
+      await api.removeBookmark('PR', route.params.id);
+    } else {
+      await api.addBookmark('PR', route.params.id);
+    }
+    await loadBookmark();
+  } catch (error) {
+    errorMessage.value = error.message;
+  }
+}
 
 async function load() {
   errorMessage.value = '';
   try {
     requisition.value = await api.getRequisition(route.params.id);
+    await loadBookmark();
   } catch (error) {
     errorMessage.value = error.message;
   }

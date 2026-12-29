@@ -12,7 +12,7 @@
 | **PR** (Purchase Requisition) | ✅ Complete | ✅ | ✅ | ✅ | ✅ |
 | **PO** (Purchase Order) | ✅ Complete | ✅ | ⏳ Pending | ✅ | 📋 |
 | **GR** (Goods Receipt) | ❌ Not Started | ❌ | ❌ | ❌ | ❌ |
-| **Bookmarks** | ❌ Not Started | ❌ | ❌ | ❌ | ❌ |
+| **Bookmarks** | ✅ Complete | ✅ | ✅ | ✅ | ✅ |
 
 ---
 
@@ -227,20 +227,13 @@ Order creation from approved PR lines. Allocates PR quantities to specific POs a
 
 ## Feature: Bookmarks / Favorites
 
-**Status:** ❌ **NOT STARTED**
+**Status:** ✅ **COMPLETE**
 
-### Overview
-(GitHub Issue-driven feature. Mark requisitions/orders as favorites for quick access.)
-
-### Planned Implementation
-- Backend: Bookmark table, GET/POST/DELETE endpoints
-- Frontend: Star icon toggle on list/detail pages
-- UI: Filter by bookmarks on list pages
-- Tests: Unit + E2E
-
-### Deferred To
-- Post-backlog, Issue-driven development
-- Demonstrates GitHub workflow integration
+- Table: `bookmarks` (`db/migrations/003_add_bookmarks.sql`), shared by all users (no authentication in MVP)
+- API: `GET /api/bookmarks?type=&status=&search=`, `POST /api/bookmarks` (`{ docType, docId }`), `DELETE /api/bookmarks/{docType}/{docId}`
+- UI: toggle on PR list/detail; `/bookmarks` page to add (PR or PO), filter and remove
+- PO rows are not linked until a PO detail page exists
+- Mockups: `docs/mockups/bookmarks.md`
 
 ---
 
@@ -300,7 +293,7 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 | Home/Dashboard + PR module | Prebuilt baseline | ✅ Complete |
 | PO module (participant focus) | Participants | ✅ Backend Complete, 🟡 Frontend Pending |
 | GR module | Further exploration | ❌ Out of scope |
-| Bookmark feature | GitHub Issue-driven | ❌ Out of scope |
+| Bookmark feature | GitHub Issue-driven | ✅ Complete |
 | DB bootstrap (Windows/macOS/Linux) | Prepared | ✅ Complete |
 
 ---
@@ -312,7 +305,6 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 | PO frontend not implemented | Medium | Active | Participant workshop task; design replicates PR pattern |
 | GR module not started | Low | Planned | Deferred to Phase 2; schema is ready |
 | No Playwright E2E for PO | Low | Planned | Can add after PO frontend is complete |
-| No bookmark feature | Low | Planned | GitHub Issue-driven; non-blocking for core flow |
 
 ---
 
@@ -329,7 +321,7 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 - [x] CSS styling follows baseline conventions
 - [ ] PO frontend pages (in progress by participants)
 - [ ] Playwright E2E tests for full flow (post-PO frontend)
-- [ ] Bookmark feature implementation (post-MVP)
+- [x] Bookmark feature implementation (post-MVP)
 
 ---
 
@@ -362,7 +354,6 @@ From `docs/product-context.md` Section 1 (Workshop Strategy):
 2. **Short-term (Next Sprint):**
    - Implement GR module (backend + frontend)
    - Add Playwright E2E test suite
-   - Implement bookmark feature via GitHub Issues
 
 3. **Long-term (Post-MVP):**
    - Multi-vendor PO support
