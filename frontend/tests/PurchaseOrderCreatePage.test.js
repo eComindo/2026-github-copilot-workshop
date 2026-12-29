@@ -85,6 +85,25 @@ describe('PurchaseOrderCreatePage', () => {
     expect(api.createPurchaseOrder).not.toHaveBeenCalled();
   });
 
+  test.each([0.001, 1.234])('rejects order quantity %s with excess precision', async (qty) => {
+    const wrapper = await mountPage();
+    await fillValidForm(wrapper);
+    await wrapper.get('[aria-label="Order quantity for ITEM-001"]').setValue(qty);
+    await draftButton(wrapper).trigger('click');
+    expect(wrapper.get('[role="alert"]').text()).toContain('at most 2 decimal places');
+    await wrapper.get('form').trigger('submit');
+    expect(api.createPurchaseOrder).not.toHaveBeenCalled();
+  });
+
+  test.each([0.01, 0.29, 1.15])('accepts order quantity %s with supported precision', async (qty) => {
+    const wrapper = await mountPage();
+    await fillValidForm(wrapper);
+    await wrapper.get('[aria-label="Order quantity for ITEM-001"]').setValue(qty);
+    await draftButton(wrapper).trigger('click');
+    await flushPromises();
+    expect(api.createPurchaseOrder.mock.calls[0][0].lines[0].qtyOrdered).toBe(qty);
+  });
+
   test('saves a draft with the selected PR allocation and does not submit', async () => {
     const wrapper = await mountPage();
     await fillValidForm(wrapper);

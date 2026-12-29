@@ -74,6 +74,13 @@ function validateForm() {
     return 'Select at least one approved PR line.';
   }
 
+  const invalidPrecision = selectedLines.value.find(
+    (line) => Number.isFinite(line.orderQty) && Number(line.orderQty.toFixed(2)) !== line.orderQty,
+  );
+  if (invalidPrecision) {
+    return `Order quantity for ${invalidPrecision.itemCode} must have at most 2 decimal places.`;
+  }
+
   const invalidLine = selectedLines.value.find(
     (line) =>
       !Number.isFinite(line.orderQty) ||

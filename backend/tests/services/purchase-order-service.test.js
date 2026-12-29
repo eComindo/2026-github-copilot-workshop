@@ -183,6 +183,27 @@ describe('createPurchaseOrder – payload validation', () => {
       .rejects.toMatchObject({ message: 'lines[0].qtyOrdered must be greater than 0', statusCode: 422 });
   });
 
+  test.each([0.001, 1.234, '1e-3'])('rejects qtyOrdered %s with excess precision', async (qtyOrdered) => {
+    const db = mockDb(null);
+    const payload = validPayload({ lines: [{ ...validPayload().lines[0], qtyOrdered }] });
+
+    await expect(createPurchaseOrder(db, payload))
+      .rejects.toMatchObject({
+        message: 'lines[0].qtyOrdered must have at most 2 decimal places',
+        statusCode: 422,
+      });
+    expect(db.pool.connect).not.toHaveBeenCalled();
+  });
+
+  test.each([0.01, 0.29, 1.15])('accepts qtyOrdered %s with supported precision', async (qtyOrdered) => {
+    const client = mockClient(happyPathClientResponses());
+    const db = mockDb(client, detailQueryResponses());
+    const payload = validPayload({ lines: [{ ...validPayload().lines[0], qtyOrdered }] });
+
+    await createPurchaseOrder(db, payload);
+    expect(client.query).toHaveBeenCalledWith('COMMIT');
+  });
+
   test('rejects when unitPrice is negative', async () => {
     const db = mockDb(null);
     const payload = validPayload({
