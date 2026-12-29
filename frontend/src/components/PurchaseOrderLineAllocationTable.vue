@@ -42,6 +42,7 @@ function formatAmount(amount) {
       </button>
     </div>
 
+    <p class="muted">Delivery address is not supported by the PO API. Site is inherited from the PR line.</p>
     <div class="table-scroll">
       <table class="allocation-table">
         <thead>
@@ -100,6 +101,8 @@ function formatAmount(amount) {
                 placeholder="Type..."
                 :value="line.deliveryAddress"
                 :aria-label="`Delivery address for ${line.itemCode}`"
+                disabled
+                title="Delivery address is not supported by the PO API"
                 @input="updateLine(index, 'deliveryAddress', $event.target.value)"
               />
             </td>

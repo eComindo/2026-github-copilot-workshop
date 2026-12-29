@@ -1,59 +1,10 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import { api } from '../api';
 import arrowBackIcon from '../assets/po-arrow-back.svg';
 import PurchaseOrderHeaderForm from '../components/PurchaseOrderHeaderForm.vue';
 import PurchaseOrderLineAllocationTable from '../components/PurchaseOrderLineAllocationTable.vue';
-
-function createSampleLines() {
-  return [
-    {
-      id: 'pr-001-1',
-      prNumber: 'PR-001',
-      prLine: 1,
-      itemCode: 'ITEM-001',
-      itemName: 'Bearing-6205',
-      uom: 'PCS',
-      requestedQty: 20,
-      allocatedQty: 5,
-      remainingQty: 15,
-      orderQty: 10,
-      deliveryAddress: '',
-      deliveryDate: '',
-      unitPrice: 150000,
-    },
-    {
-      id: 'pr-001-2',
-      prNumber: 'PR-001',
-      prLine: 2,
-      itemCode: 'ITEM-009',
-      itemName: 'Grease High Temp',
-      uom: 'TUBE',
-      requestedQty: 12,
-      allocatedQty: 0,
-      remainingQty: 12,
-      orderQty: 0,
-      deliveryAddress: '',
-      deliveryDate: '',
-      unitPrice: 0,
-    },
-    {
-      id: 'pr-004-1',
-      prNumber: 'PR-004',
-      prLine: 1,
-      itemCode: 'ITEM-015',
-      itemName: 'Bearing-6205',
-      uom: 'PAIR',
-      requestedQty: 50,
-      allocatedQty: 10,
-      remainingQty: 40,
-      orderQty: 20,
-      deliveryAddress: '',
-      deliveryDate: '',
-      unitPrice: 32000,
-    },
-  ];
-}
 
 const header = ref({
   vendorName: '',
@@ -62,10 +13,13 @@ const header = ref({
   paymentTerms: '',
   notes: '',
 });
-const lines = ref(createSampleLines());
-const selectedIds = ref(lines.value.map((line) => line.id));
+const lines = ref([]);
+const selectedIds = ref([]);
 const errorMessage = ref('');
 const statusMessage = ref('');
+const loading = ref(false);
+const saving = ref(false);
+const savedOrder = ref(null);
 
 const selectedLines = computed(() =>
   lines.value.filter((line) => selectedIds.value.includes(line.id)),
@@ -77,11 +31,38 @@ const formattedTotal = computed(() =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(estimatedTotal.value),
 );
 
-function refreshSampleLines() {
-  lines.value = createSampleLines();
-  selectedIds.value = lines.value.map((line) => line.id);
+async function refreshOpenLines() {
+  if (loading.value || saving.value || savedOrder.value) return;
+  loading.value = true;
   errorMessage.value = '';
   statusMessage.value = '';
+  try {
+    const { items } = await api.listRequisitions();
+    const approved = items.filter((item) => item.status === 'APPROVED');
+    const results = await Promise.all(approved.map((item) => api.getRequisitionOpenLines(item.id)));
+    lines.value = results
+      .filter((result) => result.requisition.status === 'APPROVED')
+      .flatMap(({ requisition, openLines }) => openLines.map((line) => ({
+        id: line.id,
+        prNumber: requisition.prNumber,
+        prLine: line.lineNo,
+        itemCode: line.itemCode,
+        itemName: line.itemName,
+        uom: line.uom,
+        siteCode: line.siteCode,
+        requestedQty: line.qtyRequested,
+        allocatedQty: line.qtyAllocated,
+        remainingQty: line.qtyOpenForPo,
+        orderQty: 0,
+        deliveryDate: line.requiredDate ? line.requiredDate.slice(0, 10) : '',
+        unitPrice: line.estUnitPrice,
+      })));
+    selectedIds.value = [];
+  } catch (error) {
+    errorMessage.value = `Unable to load open PR lines: ${error.message}`;
+  } finally {
+    loading.value = false;
+  }
 }
 
 function validateForm() {
@@ -109,26 +90,54 @@ function validateForm() {
   return '';
 }
 
-function handleAction(action) {
-  errorMessage.value = validateForm();
+async function handleAction(action) {
+  if (loading.value || saving.value || savedOrder.value?.status === 'SUBMITTED') return;
+  errorMessage.value = savedOrder.value ? '' : validateForm();
   statusMessage.value = '';
 
   if (errorMessage.value) {
     return;
   }
 
-  statusMessage.value =
-    action === 'draft'
-      ? 'Draft details validated locally; nothing was saved.'
-      : 'PO details validated locally; no API request was sent.';
+  saving.value = true;
+  try {
+    if (!savedOrder.value) {
+      savedOrder.value = await api.createPurchaseOrder({
+        vendorName: header.value.vendorName.trim(),
+        lines: selectedLines.value.map((line) => ({
+          prLineId: line.id,
+          itemCode: line.itemCode,
+          itemName: line.itemName,
+          qtyOrdered: line.orderQty,
+          uom: line.uom,
+          unitPrice: line.unitPrice,
+          siteCode: line.siteCode,
+          requiredDate: line.deliveryDate || header.value.neededByDate || null,
+        })),
+      });
+    }
+
+    if (action === 'submit') {
+      savedOrder.value = await api.submitPurchaseOrder(savedOrder.value.id);
+    }
+    statusMessage.value = `Purchase order ${savedOrder.value.poNumber} ${savedOrder.value.status === 'SUBMITTED' ? 'submitted' : 'saved as draft'}.`;
+  } catch (error) {
+    errorMessage.value = savedOrder.value
+      ? `Purchase order ${savedOrder.value.poNumber} was saved as a draft, but submission failed: ${error.message}`
+      : error.message;
+  } finally {
+    saving.value = false;
+  }
 }
+
+onMounted(refreshOpenLines);
 </script>
 
 <template>
   <section class="po-page">
     <div class="page-header">
       <div class="page-header-left">
-        <RouterLink to="/" class="back-btn po-back-btn" aria-label="Back to dashboard">
+        <RouterLink to="/purchase-orders" class="back-btn po-back-btn" aria-label="Back to purchase orders">
           <img :src="arrowBackIcon" alt="" />
         </RouterLink>
         <div>
@@ -139,12 +148,16 @@ function handleAction(action) {
     </div>
 
     <form class="po-form" novalidate @submit.prevent="handleAction('submit')">
-      <PurchaseOrderHeaderForm v-model="header" />
-      <PurchaseOrderLineAllocationTable
-        v-model:lines="lines"
-        v-model:selected-ids="selectedIds"
-        @refresh="refreshSampleLines"
-      />
+      <fieldset class="po-fields" :disabled="loading || saving || !!savedOrder">
+        <PurchaseOrderHeaderForm v-model="header" />
+        <PurchaseOrderLineAllocationTable
+          v-model:lines="lines"
+          v-model:selected-ids="selectedIds"
+          @refresh="refreshOpenLines"
+        />
+      </fieldset>
+      <p v-if="loading" class="muted" role="status">Loading approved PR lines...</p>
+      <p v-else-if="!lines.length && !errorMessage" class="muted">No approved PR lines are available.</p>
 
       <section class="card-panel po-summary" aria-label="Purchase order summary">
         <div class="summary-metric">
@@ -159,18 +172,28 @@ function handleAction(action) {
 
       <p v-if="errorMessage" class="error po-feedback" role="alert">{{ errorMessage }}</p>
       <p v-if="statusMessage" class="muted po-feedback" role="status">{{ statusMessage }}</p>
+      <p v-if="savedOrder"><RouterLink :to="`/purchase-orders/${savedOrder.id}`">View purchase order</RouterLink></p>
 
       <div class="btn-group po-actions">
-        <button class="btn btn-outline" type="button" @click="handleAction('draft')">
+        <button class="btn btn-outline" type="button" :disabled="loading || saving || !!savedOrder" @click="handleAction('draft')">
           Save As Draft
         </button>
-        <button class="btn btn-primary" type="submit">Submit PO</button>
+        <button class="btn btn-primary" type="submit" :disabled="loading || saving || savedOrder?.status === 'SUBMITTED'">
+          {{ savedOrder ? 'Submit Saved Draft' : 'Submit PO' }}
+        </button>
       </div>
     </form>
   </section>
 </template>
 
 <style scoped>
+.po-fields {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+
 .po-page .page-header {
   min-height: 59px;
   margin-bottom: 32px;

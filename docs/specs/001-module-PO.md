@@ -4,7 +4,7 @@
 
 The Purchase Order (PO) module converts approved Purchase Requisition (PR) lines into confirmed vendor orders. It allocates requisition quantities to PO lines, prevents over-allocation, and exposes open PO quantities for later Goods Receipt (GR) processing.
 
-**Module Status:** Backend implemented; frontend implementation pending
+**Module Status:** Backend and PO list, create, and detail pages implemented
 
 ---
 
@@ -413,7 +413,7 @@ qtyOpenForGr = qtyOrdered - qtyReceived
 
 **Route:** `/purchase-orders`
 
-**Planned file:** `frontend/src/pages/PurchaseOrderListPage.vue`
+**File:** `frontend/src/pages/PurchaseOrderListPage.vue`
 
 - Table with PO number, vendor, status, and created date.
 - Status badges for `DRAFT` and `SUBMITTED`.
@@ -424,21 +424,21 @@ qtyOpenForGr = qtyOrdered - qtyReceived
 
 **Route:** `/purchase-orders/new`
 
-**Planned file:** `frontend/src/pages/PurchaseOrderCreatePage.vue`
+**File:** `frontend/src/pages/PurchaseOrderCreatePage.vue`
 
 - Vendor name field.
 - Approved PR open-line selector.
-- Editable PO line fields with item details, quantity, price, UOM, site, and required date.
-- Add/remove line controls.
+- Selectable PR lines with editable order quantity, price, and delivery date; item details, UOM, and site come from the PR.
 - Inline client-side validation.
-- Submit action creates the PO as `DRAFT`.
-- Cancel action returns to the PO list.
+- Save As Draft creates a `DRAFT` PO; Submit PO creates and submits it.
+- If submission fails after creation, retry submits the existing draft without creating another PO.
+- The header needed-by date is used for lines without a delivery date. Currency, payment terms, notes, and delivery address are unavailable because the API does not store them.
 
 ### Purchase Order Detail Page
 
 **Route:** `/purchase-orders/:id`
 
-**Planned file:** `frontend/src/pages/PurchaseOrderDetailPage.vue`
+**File:** `frontend/src/pages/PurchaseOrderDetailPage.vue`
 
 - Read-only PO header and line display.
 - Status badge.
@@ -530,7 +530,7 @@ Unexpected database or internal failures should be handled using the application
 - Database schema: `db/migrations/001_init_procurement_mvp.sql`
 - API client: `frontend/src/api.js`
 - Frontend router: `frontend/src/router/index.js`
-- Planned PO pages:
+- PO pages:
   - `frontend/src/pages/PurchaseOrderListPage.vue`
   - `frontend/src/pages/PurchaseOrderCreatePage.vue`
   - `frontend/src/pages/PurchaseOrderDetailPage.vue`

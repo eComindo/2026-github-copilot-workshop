@@ -51,6 +51,7 @@ function updateField(field, value) {
           <input
             :value="modelValue.currency"
             placeholder="IDR..."
+            disabled
             @input="updateField('currency', $event.target.value)"
           />
         </label>
@@ -60,6 +61,7 @@ function updateField(field, value) {
           <input
             :value="modelValue.paymentTerms"
             placeholder="Type..."
+            disabled
             @input="updateField('paymentTerms', $event.target.value)"
           />
         </label>
@@ -70,9 +72,11 @@ function updateField(field, value) {
         <textarea
           :value="modelValue.notes"
           placeholder="Type..."
+          disabled
           @input="updateField('notes', $event.target.value)"
         />
       </label>
+      <p class="muted">Needed By is used when a line has no delivery date. Currency, payment terms, and notes are not supported by the PO API.</p>
     </div>
   </section>
 </template>
