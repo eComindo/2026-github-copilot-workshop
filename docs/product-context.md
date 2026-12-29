@@ -136,6 +136,84 @@ Page purpose summary:
 - `GR Create` (planned): receive items against PO lines
 - `GR Detail` (planned): confirm posted receipt details
 
+## 3.2) User Sequence: Current PR and PO Flow
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant UI as Vue app
+  participant API as Fastify API
+  participant DB as PostgreSQL
+
+  User->>UI: Create requisition with header and lines
+  UI->>API: POST /api/requisitions
+  API->>DB: Save PR and lines as DRAFT
+  DB-->>API: Created PR
+  API-->>UI: PR details
+  UI->>API: GET /api/requisitions/:id
+  API->>DB: Read PR and lines
+  DB-->>API: PR details
+  API-->>UI: PR details
+
+  User->>UI: Submit PR
+  UI->>API: POST /api/requisitions/:id/submit
+  API->>DB: Change DRAFT to SUBMITTED
+  DB-->>API: Updated PR
+  API-->>UI: SUBMITTED PR
+  User->>UI: Approve PR
+  UI->>API: POST /api/requisitions/:id/approve
+  API->>DB: Change SUBMITTED to APPROVED
+  DB-->>API: Updated PR
+  API-->>UI: APPROVED PR
+
+  User->>UI: Open Create PO
+  UI->>API: GET /api/requisitions
+  API->>DB: Read requisitions
+  DB-->>API: Requisitions
+  API-->>UI: Requisitions
+  loop Each approved requisition
+    UI->>API: GET /api/requisitions/:id/open-lines
+    API->>DB: Read PR and open lines
+    DB-->>API: PR and remaining quantities
+    API-->>UI: Open lines
+  end
+  User->>UI: Select lines, enter vendor and quantities
+  User->>UI: Save As Draft or Submit PO
+  UI->>API: POST /api/purchase-orders
+  API->>DB: Validate and create DRAFT PO with allocations
+  DB-->>API: Created PO
+  API-->>UI: DRAFT PO
+
+  alt Submit PO selected
+    UI->>API: POST /api/purchase-orders/:id/submit
+    API->>DB: Change DRAFT to SUBMITTED
+    DB-->>API: Updated PO
+    API-->>UI: SUBMITTED PO
+  else Save As Draft selected
+    UI-->>User: Show saved draft
+  end
+
+  User->>UI: Open PO list
+  UI->>API: GET /api/purchase-orders
+  API->>DB: Read purchase orders
+  DB-->>API: Purchase orders
+  API-->>UI: PO list
+  User->>UI: Open PO detail
+  UI->>API: GET /api/purchase-orders/:id
+  API->>DB: Read PO, lines, and PR allocations
+  DB-->>API: PO details
+  API-->>UI: PO details and open-for-GR quantities
+  opt PO is DRAFT and user submits it
+    User->>UI: Submit PO
+    UI->>API: POST /api/purchase-orders/:id/submit
+    API->>DB: Change DRAFT to SUBMITTED
+    DB-->>API: Updated PO
+    API-->>UI: SUBMITTED PO
+  end
+```
+
+GR creation and posting are not implemented. If PO submission is rejected after creation, the saved draft can be submitted later.
+
 ---
 
 ## 4) API Scope (REST)
