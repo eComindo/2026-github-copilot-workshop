@@ -4,6 +4,7 @@ set -eu
 DB_ROOT="${WORKSHOP_DB_ROOT:-/workspace/db}"
 MIGRATION_FILE="$DB_ROOT/migrations/001_init_procurement_mvp.sql"
 SEED_FILE="$DB_ROOT/seeds/002_seed_procurement_mvp.sql"
+BOOKMARK_FILE="$DB_ROOT/migrations/003_add_bookmarks.sql"
 
 if [ ! -r "$MIGRATION_FILE" ]; then
 	echo "[initdb] ERROR: migration file not found: $MIGRATION_FILE" >&2
@@ -15,8 +16,16 @@ if [ ! -r "$SEED_FILE" ]; then
 	exit 1
 fi
 
+if [ ! -r "$BOOKMARK_FILE" ]; then
+	echo "[initdb] ERROR: migration file not found: $BOOKMARK_FILE" >&2
+	exit 1
+fi
+
 echo "[initdb] Running baseline migration..."
 psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$MIGRATION_FILE"
+
+echo "[initdb] Running bookmark migration..."
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$BOOKMARK_FILE"
 
 echo "[initdb] Seeding sample data..."
 psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$SEED_FILE"

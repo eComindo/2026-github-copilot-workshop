@@ -17,6 +17,7 @@
       <table>
         <thead>
           <tr>
+            <th style="width:50px">Saved</th>
             <th>PR Number</th>
             <th>Requester</th>
             <th>Department</th>
@@ -27,6 +28,9 @@
         </thead>
         <tbody>
           <tr v-for="item in items" :key="item.id">
+            <td>
+              <BookmarkButton :active="bookmarkedIds.has(item.id)" @toggle="toggleBookmark(item.id)" />
+            </td>
             <td><RouterLink :to="`/requisitions/${item.id}`">{{ item.prNumber }}</RouterLink></td>
             <td>{{ item.requesterName }}</td>
             <td>{{ item.departmentName }}</td>
@@ -46,14 +50,36 @@
 import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { api } from '../api';
+import BookmarkButton from '../components/BookmarkButton.vue';
 
 const items = ref([]);
 const errorMessage = ref('');
+const bookmarkedIds = ref(new Set());
+
+async function loadBookmarks() {
+  const payload = await api.listBookmarks({ type: 'PR' });
+  bookmarkedIds.value = new Set(payload.items.map((item) => item.docId));
+}
+
+async function toggleBookmark(id) {
+  errorMessage.value = '';
+  try {
+    if (bookmarkedIds.value.has(id)) {
+      await api.removeBookmark('PR', id);
+    } else {
+      await api.addBookmark('PR', id);
+    }
+    await loadBookmarks();
+  } catch (error) {
+    errorMessage.value = error.message;
+  }
+}
 
 onMounted(async () => {
   try {
     const payload = await api.listRequisitions();
     items.value = payload.items;
+    await loadBookmarks();
   } catch (error) {
     errorMessage.value = error.message;
   }

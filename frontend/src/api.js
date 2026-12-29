@@ -51,4 +51,20 @@ export const api = {
       method: 'POST',
     }),
   getRequisitionOpenLines: (id) => apiFetch(`/api/requisitions/${id}/open-lines`),
+  listPurchaseOrders: () => apiFetch('/api/purchase-orders'),
+  listBookmarks: (filters = {}) => {
+    const query = new URLSearchParams(
+      Object.entries(filters).filter(([, value]) => value)
+    ).toString();
+    return apiFetch(`/api/bookmarks${query ? `?${query}` : ''}`);
+  },
+  addBookmark: (docType, docId) =>
+    apiFetch('/api/bookmarks', {
+      method: 'POST',
+      body: JSON.stringify({ docType, docId }),
+    }),
+  removeBookmark: (docType, docId) =>
+    apiFetch(`/api/bookmarks/${docType}/${docId}`, {
+      method: 'DELETE',
+    }),
 };

@@ -53,6 +53,12 @@ docker compose down -v
 docker compose up -d db
 ```
 
+Existing database volume (keeps data), apply the bookmark table once:
+
+```bash
+docker compose exec -T db psql -U workshop -d procurement_mvp -f /workspace/db/migrations/003_add_bookmarks.sql
+```
+
 Verify database is ready:
 
 ```bash
