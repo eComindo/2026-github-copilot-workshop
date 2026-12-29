@@ -118,8 +118,4 @@ describe('requisition-service list functions', () => {
     expect(result.openLines[0].id).toBe('l-1');
     expect(result.openLines[0].qtyOpenForPo).toBe(3);
   });
-
-  test('failed test on purpose', () => {
-    expect(true).toBe(false);
-  });
 });
