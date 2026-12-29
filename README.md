@@ -21,6 +21,14 @@ Canonical workshop document: [docs/plan.md](docs/plan.md)
 - Ignored outputs include `playwright-report/`, `test-results/`, `backend/coverage/`, and `frontend/coverage/`.
 - If you need to share test evidence in the workshop, share screenshots or logs outside the repository commit history.
 
+Enable the pre-push hook after cloning to run `npm test` before each push:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The push is blocked if the tests fail.
+
 ## Quick Start
 
 ### 1) Start PostgreSQL
@@ -85,6 +93,8 @@ cd backend
 npm install
 npm run dev
 ```
+
+API documentation is available at [http://localhost:3000/api-docs](http://localhost:3000/api-docs).
 
 ### 3) Frontend (to be scaffolded in workshop)
 ```bash

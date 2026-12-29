@@ -11,7 +11,7 @@
       <RouterLink class="btn btn-outline" to="/requisitions/new">+ New PR</RouterLink>
     </div>
 
-    <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
 
     <div class="card-panel">
       <table>

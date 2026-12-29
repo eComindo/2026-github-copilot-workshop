@@ -60,8 +60,13 @@ function validateCreatePayload(payload) {
       return `lines[${i}] itemCode, itemName, uom, and siteCode are required`;
     }
 
-    if (!Number(line.qtyOrdered) || Number(line.qtyOrdered) <= 0) {
+    const qtyOrdered = Number(line.qtyOrdered);
+    if (!Number.isFinite(qtyOrdered) || qtyOrdered <= 0) {
       return `lines[${i}].qtyOrdered must be greater than 0`;
+    }
+
+    if (Number(qtyOrdered.toFixed(2)) !== qtyOrdered) {
+      return `lines[${i}].qtyOrdered must have at most 2 decimal places`;
     }
 
     if (Number(line.unitPrice) < 0) {

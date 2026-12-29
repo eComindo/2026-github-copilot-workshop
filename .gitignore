@@ -17,3 +17,6 @@ frontend/coverage/
 coverage-final.json
 clover.xml
 *.tsbuildinfo
+
+graphify-out/cache/stat-index.json
+graphify-out/.graphify_analysis.json

@@ -9,6 +9,14 @@ function mockDb(queryImpl) {
 }
 
 describe('requisition-service list functions', () => {
+  test('listRequisitions returns an empty list when there are no requisitions', async () => {
+    const db = mockDb(() => ({ rows: [], rowCount: 0 }));
+
+    const result = await listRequisitions(db);
+
+    expect(result).toEqual([]);
+  });
+
   test('listRequisitions returns mapped header fields', async () => {
     const db = mockDb(() => ({
       rows: [
